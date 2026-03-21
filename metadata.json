@@ -1,0 +1,15 @@
+{
+  "id": "reifan49_challenge_ultimate_extinct",
+  "name": "Rei's Extinction Challenge",
+  "display_name": "Rei's Extinction Challenge",
+  "author": ["ReiFan49"],
+  "description": "Adds an extra challenge called Ultimate Extinction.",
+  "prefix": "reifan49",
+  "main_file": "entrypoint.lua",
+  "priority": 0,
+  "badge_colour": "c820a1",
+  "version": "1.0.0",
+  "dependencies": [
+    "Steamodded (>=1.0.0~BETA-1224a)"
+  ]
+}

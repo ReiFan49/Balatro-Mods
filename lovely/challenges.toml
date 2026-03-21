@@ -1,0 +1,59 @@
+[manifest]
+version = "1.0.0"
+priority = 0
+
+# add extinct joker flag to the game state
+[[patches]]
+[patches.pattern]
+target = 'game.lua'
+pattern = '''
+pool_flags = {},
+used_jokers = {},
+'''
+position = "after"
+payload = '''
+used_extinct_jokers = {},
+'''
+match_indent = true
+
+[[patches]]
+[patches.regex]
+target = 'functions/common_events.lua'
+pattern = '''(G[.]GAME[.]used_jokers\[v[.]key\])'''
+position = "at"
+payload = '''($1 or G.GAME.used_extinct_jokers[v.key])'''
+match_indent = false
+
+# assign extinct joker flag when a joker ability is assigned
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+pattern = '''
+if self.config.center.key then
+    G.GAME.used_jokers[self.config.center.key] = true
+'''
+position = "after"
+payload = '''
+    if G.GAME.modifiers.rei_all_seen_only_once and self.ability.set == 'Joker' and not G.GAME.used_extinct_jokers[self.config.center.key] then
+        sendInfoMessage("Joker " .. self.config.center.key .. " is marked extinct from the run", 'ReiExtinctionLogger')
+        G.GAME.used_extinct_jokers[self.config.center.key] = true
+    end
+'''
+match_indent = true
+
+# assign extinct joker flag when a joker shows up in booster pack
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+pattern = '''
+elseif self.ability.name:find('Buffoon') then
+    card = create_card("Joker", G.pack_cards, nil, nil, true, true, nil, 'buf')
+'''
+position = 'after'
+payload = '''
+    if G.GAME.modifiers.rei_all_seen_only_once and card.ability.set == 'Joker' and not G.GAME.used_extinct_jokers[card.config.center.key] then
+        sendInfoMessage("Joker " .. card.config.center.key .. " is marked extinct from the run", 'ReiExtinctionLogger')
+        G.GAME.used_extinct_jokers[card.config.center.key] = true
+    end
+'''
+match_indent = true
