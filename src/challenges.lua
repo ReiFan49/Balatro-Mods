@@ -18,6 +18,8 @@ SMODS.Challenge {
       {id = 'rei_all_seen_only_once'},
       {id = 'scaling', value = 2},
     },
+    modifiers = {
+    },
   },
   jokers = {},
   deck = {
