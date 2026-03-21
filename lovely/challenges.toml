@@ -16,6 +16,99 @@ used_extinct_jokers = {},
 '''
 match_indent = true
 
+# automatically set joker rate to zero when pool ran out
+[[patches]]
+[patches.pattern]
+target = 'functions/common_events.lua'
+pattern = '''
+local _pool, _pool_key = get_current_pool(_type, _rarity, legendary, key_append)
+'''
+position = 'before'
+payload = '''
+local old_rarities = {}
+for _, rarity_key in ipairs({'Common', 'Uncommon', 'Rare'}) do
+    if _type ~= 'Joker' then break end
+
+    old_rarities[rarity_key] = SMODS.Rarities[rarity_key].disable_if_empty
+    SMODS.Rarities[rarity_key].disable_if_empty = true
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = 'functions/common_events.lua'
+pattern = '''
+local _pool, _pool_key = get_current_pool(_type, _rarity, legendary, key_append)
+'''
+position = 'after'
+payload = '''
+for rarity_key, rarity_flag in pairs(old_rarities) do
+    SMODS.Rarities[rarity_key].disable_if_empty = rarity_flag
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '=[SMODS _ "src/utils.lua"]'
+pattern = '''
+for _, v in ipairs(available_rarities) do
+    local _pool = get_current_pool("Joker", v.key, false, nil)
+    if #_pool == 1 and _pool[1] == "empty_rarity" then
+        SMODS.remove_pool(available_rarities, v.key)
+    end
+end
+'''
+position = 'at'
+payload = '''
+local to_remove_rarities = {}
+for _, v in ipairs(available_rarities) do
+    local _pool = get_current_pool("Joker", v.key, false, nil)
+    if #_pool == 1 and (_pool[1] == "empty_rarity" or _pool[1] == "j_joker") then
+        to_remove_rarities[v.key] = true
+    end
+end
+for k, v in pairs(to_remove_rarities) do
+    if v then SMODS.remove_pool(available_rarities, k) end
+end
+if #available_rarities == 0 then return 1 end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = 'functions/common_events.lua'
+pattern = '''
+if _type == 'Joker' then
+    if G.GAME.modifiers.all_eternal then
+        card:set_eternal(true)
+    end
+'''
+position = 'after'
+payload = '''
+    if _type == 'Joker' and G.GAME.joker_rate > 0 then
+        local running_out_of_joker = true
+        local rarity_pool_left_counts = {}
+        for rarity_iter, rarity_str in ipairs({'Common', 'Uncommon', 'Rare'}) do
+            local rarity_pool = get_current_pool(_type, rarity_str, false, null)
+            local rarity_pool_size = 0
+            if #rarity_pool == 1 and (rarity_pool[1] == 'j_joker' or rarity_pool[1] == 'empty_rarity') then
+            else
+                rarity_pool_size = #rarity_pool
+            end
+
+            rarity_pool_left_counts[rarity_iter] = rarity_pool_size
+            running_out_of_joker = running_out_of_joker and (rarity_pool_size <= 0)
+        end
+
+        if running_out_of_joker then
+            G.GAME.joker_rate = 0
+        end
+    end
+'''
+match_indent = true
+
 [[patches]]
 [patches.regex]
 target = 'functions/common_events.lua'
