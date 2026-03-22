@@ -109,6 +109,14 @@ payload = '''
 
         if running_out_of_joker then
             G.GAME.joker_rate = 0
+            for _, pack_id in ipairs({
+              'p_buffoon_normal_1',
+              'p_buffoon_normal_2',
+              'p_buffoon_jumbo_1',
+              'p_buffoon_mega_1',
+            }) do
+                G.GAME.banned_keys[pack_id] = true
+            end
         end
     end
 '''
