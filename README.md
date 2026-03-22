@@ -9,6 +9,6 @@ What if Jokers only appears exactly once throughout the run lifetime? With vast 
 ### Ultimate Extinction Challenge
 
 - Ante scales as fast as Green Stakes.
-- All Jokers are **only appears once, ever**.
+- All Jokers are **only appears once, ever**. Note: Jimbos as a dummy is not counted as a bug.
 - Duplication-based cards are banned.
 - Joker-based blinds are banned.
