@@ -16,7 +16,9 @@ used_extinct_jokers = {},
 '''
 match_indent = true
 
-# automatically set joker rate to zero when pool ran out
+## Automatically set joker rate to zero when pool ran out
+##
+## Surround get_current_pool on create_card
 [[patches]]
 [patches.pattern]
 target = 'functions/common_events.lua'
@@ -25,6 +27,7 @@ local _pool, _pool_key = get_current_pool(_type, _rarity, legendary, key_append)
 '''
 position = 'before'
 payload = '''
+-- Process the rarity reduction when needed
 local old_rarities = {}
 for _, rarity_key in ipairs({'Common', 'Uncommon', 'Rare'}) do
     if _type ~= 'Joker' then break end
@@ -49,6 +52,9 @@ end
 '''
 match_indent = true
 
+## Surround get_current_pool on create_card -- END
+
+## Surround empty_rarity on poll_rarity
 [[patches]]
 [patches.pattern]
 target = '=[SMODS _ "src/utils.lua"]'
@@ -76,6 +82,8 @@ if #available_rarities == 0 then return 1 end
 '''
 match_indent = true
 
+## Surround empty_rarity on poll_rarity -- END
+
 [[patches]]
 [patches.pattern]
 target = 'functions/common_events.lua'
@@ -87,6 +95,7 @@ if _type == 'Joker' then
 '''
 position = 'after'
 payload = '''
+    -- Check whether the whole joker pool (legendaries not counted) has been consumed or not.
     if _type == 'Joker' and G.GAME.joker_rate > 0 then
         local running_out_of_joker = true
         local rarity_pool_left_counts = {}
