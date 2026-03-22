@@ -60,27 +60,22 @@ match_indent = true
 [patches.pattern]
 target = '=[SMODS _ "src/utils.lua"]'
 pattern = '''
-for _, v in ipairs(available_rarities) do
-    local _pool = get_current_pool("Joker", v.key, false, nil)
-    if #_pool == 1 and _pool[1] == "empty_rarity" then
         SMODS.remove_pool(available_rarities, v.key)
     end
 end
 '''
-position = 'at'
+position = 'after'
 payload = '''
-local to_remove_rarities = {}
-for _, v in ipairs(available_rarities) do
-    local _pool = get_current_pool("Joker", v.key, false, nil)
-    if #_pool == 1 and (_pool[1] == "empty_rarity" or _pool[1] == "j_joker") then
-        to_remove_rarities[v.key] = true
-    end
-end
-for k, v in pairs(to_remove_rarities) do
-    if v then SMODS.remove_pool(available_rarities, k) end
-end
 if #available_rarities == 0 then return 1 end
 '''
+match_indent = true
+
+[[patches]]
+[patches.regex]
+target = '=[SMODS _ "src/utils.lua"]'
+pattern = '''(_pool\[1\]) == "empty_rarity"'''
+position = 'at'
+payload = '''($0 or $1 == "j_joker")'''
 match_indent = true
 
 ## Surround empty_rarity on poll_rarity -- END
